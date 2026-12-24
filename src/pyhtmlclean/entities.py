@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import re
 from html.entities import html5 as _HTML5_ENTITIES
 
 _MAX_DECIMAL_REFERENCE = "1114111"
@@ -97,6 +98,7 @@ _NUMERIC_REFERENCE_REPLACEMENTS = {
     0x9E: 0x017E,
     0x9F: 0x0178,
 }
+_ENTITY_NAME_RE = re.compile(r"[A-Za-z][A-Za-z0-9]{0,31};?")
 _HTML5_ENTITY_MAX_LENGTH = max(len(name) for name in _HTML5_ENTITIES)
 
 
@@ -143,7 +145,9 @@ def decode_entities_attribute(value: str) -> str:
             pos = scan
             continue
 
-        limit = min(_HTML5_ENTITY_MAX_LENGTH, size - amp - 1)
+        # Names are ASCII letters and digits, so try no longer candidate than that.
+        name = _ENTITY_NAME_RE.match(capped, amp + 1)
+        limit = min(_HTML5_ENTITY_MAX_LENGTH, name.end() - amp - 1) if name else 0
         matched = ""
         for length in range(limit, 0, -1):
             candidate = capped[amp + 1:amp + 1 + length]

@@ -61,6 +61,88 @@ sanitize('<p>text</p>', policy='strip_all')
 
 Dangerous raw-text and embedded elements are never re-enabled by a custom policy. Their content is discarded completely: `script`, `style`, `iframe`, `object`, `embed`, `svg`, `math`, `noscript`, `template`, `textarea`, `title`, `xmp`, `noembed`, `noframes`, `plaintext`, and legacy frame or applet elements.
 
+### Element reference
+
+Each group lists only the elements added at that level. The `strip_all`
+preset allows no elements. Attribute and URL restrictions still apply to
+every allowed element.
+
+#### strict, prose and basic
+
+| Element | Example use |
+| --- | --- |
+| `a` | Link to a related article. |
+| `abbr` | Identify an abbreviation such as HTML. |
+| `b` | Draw attention to a keyword in a product description. |
+| `blockquote` | Quote a paragraph from a review. |
+| `br` | Separate lines of a postal address. |
+| `code` | Show an inline function name. |
+| `em` | Stress a word that changes a sentence's meaning. |
+| `i` | Set a technical term apart from surrounding prose. |
+| `li` | Mark one item in a list. |
+| `ol` | List installation steps in order. |
+| `p` | Group sentences into a paragraph. |
+| `pre` | Preserve indentation in a code sample. |
+| `q` | Quote a short phrase within a sentence. |
+| `strong` | Flag an important warning. |
+| `ul` | List ingredients in no particular order. |
+
+#### prose and basic
+
+| Element | Example use |
+| --- | --- |
+| `article` | Wrap a self-contained blog post. |
+| `aside` | Add a related sidebar. |
+| `caption` | Give a table a title. |
+| `dd` | Provide the definition of a glossary term. |
+| `del` | Mark wording removed in an edit. |
+| `details` | Let readers expand a troubleshooting note. |
+| `div` | Group related blocks without adding semantics. |
+| `dl` | Group a set of terms and definitions. |
+| `dt` | Identify a term in a glossary. |
+| `figcaption` | Describe a figure. |
+| `figure` | Group a code listing with its caption. |
+| `footer` | Place author credits at the end of an article. |
+| `h1` | Give the page its main heading. |
+| `h2` | Introduce a chapter. |
+| `h3` | Name a section within a chapter. |
+| `h4` | Label a subsection. |
+| `h5` | Name a topic under a fourth-level heading. |
+| `h6` | Label a detail within a fifth-level topic. |
+| `header` | Group a title with its introduction. |
+| `hr` | Mark a change of scene in a story. |
+| `ins` | Mark text added in a revision. |
+| `kbd` | Show a keyboard shortcut. |
+| `main` | Identify the primary content of a page. |
+| `mark` | Highlight a matching search term. |
+| `nav` | Group links in a table of contents. |
+| `s` | Show an outdated price. |
+| `samp` | Quote output from a command. |
+| `section` | Group a chapter and its heading. |
+| `small` | Present a copyright notice. |
+| `span` | Mark a phrase in another language with lang. |
+| `sub` | Write the subscript in a chemical formula. |
+| `summary` | Label a collapsible details panel. |
+| `sup` | Write the exponent in a power. |
+| `table` | Present a comparison of plans. |
+| `tbody` | Group the data rows of a table. |
+| `td` | Show one value in a data row. |
+| `tfoot` | Group summary rows at the bottom of a table. |
+| `th` | Identify a row or column heading. |
+| `thead` | Group column headings above the data. |
+| `tr` | Group the cells in a single row. |
+| `u` | Flag a misspelled word. |
+| `var` | Identify a variable in a formula. |
+| `wbr` | Suggest a line break within a long identifier. |
+
+#### basic only
+
+| Element | Example use |
+| --- | --- |
+| `img` | Display an illustration with alternative text. |
+| `picture` | Group responsive image sources and a fallback image. |
+| `source` | Offer an alternative image for a particular screen size inside picture. |
+
 ## Custom policies
 
 ```python

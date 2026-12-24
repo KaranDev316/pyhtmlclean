@@ -580,7 +580,7 @@ def sanitize_style(raw: str, policy: Policy) -> Optional[str]:
     if not policy.allow_inline_styles or not policy.css_properties:
         return None
     decoded = decode_entities_deep(raw)
-    if "\\" in decoded:
+    if "\\" in decoded or decode_entities(decoded) != decoded:
         return None
     css = _strip_css_comments(decoded)
     if css is None or _css_is_dangerous(css):

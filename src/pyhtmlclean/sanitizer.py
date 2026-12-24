@@ -189,6 +189,13 @@ def _sanitize_url_once(
     if scheme is not None:
         if scheme in BLOCKED_URL_SCHEMES:
             return None
+        if (
+            scheme in {"http", "https"}
+            and not policy.allow_relative_urls
+            and not url.startswith("//", len(scheme) + 1)
+        ):
+            # A page with the same scheme reads "https:path" as a relative link.
+            return None
         if scheme in policy.schemes:
             return url
         return None

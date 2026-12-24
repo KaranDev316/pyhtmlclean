@@ -39,10 +39,30 @@ FOREIGN_SELF_CLOSING = frozenset({"svg", "math"})
 _HTML_ASCII_WHITESPACE = " \t\n\r\f"
 
 P_CLOSERS = frozenset({
-    "address", "article", "aside", "blockquote", "div", "dl", "fieldset", "footer",
-    "h1", "h2", "h3", "h4", "h5", "h6", "header", "hr", "main", "nav", "ol",
-    "p", "pre", "section", "table", "ul",
+    "address", "article", "aside", "blockquote", "center", "dd", "details", "dialog",
+    "dir", "div", "dl", "dt", "fieldset", "figcaption", "figure", "footer", "form",
+    "h1", "h2", "h3", "h4", "h5", "h6", "header", "hgroup", "hr", "li", "listing",
+    "main", "menu", "nav", "ol", "p", "pre", "search", "section", "summary", "table",
+    "ul",
 })
+
+# Innermost open elements that a start tag closes, as in a browser. An open
+# paragraph inside one of them is closed first.
+_CELLS = frozenset({"td", "th", "caption"})
+_TABLE_PARTS = _CELLS | {"tr", "thead", "tbody", "tfoot"}
+START_CLOSES = {
+    "li": frozenset({"li"}),
+    "dt": frozenset({"dt", "dd"}),
+    "dd": frozenset({"dt", "dd"}),
+    "td": _CELLS,
+    "th": _CELLS,
+    "tr": _CELLS | {"tr"},
+    "thead": _TABLE_PARTS,
+    "tbody": _TABLE_PARTS,
+    "tfoot": _TABLE_PARTS,
+    "option": frozenset({"option"}),
+    "optgroup": frozenset({"option", "optgroup"}),
+}
 
 _ATTR_ORDER = {
     "href": 0,
@@ -168,6 +188,13 @@ def _sanitize_url_once(
     scheme = _extract_scheme(url)
     if scheme is not None:
         if scheme in BLOCKED_URL_SCHEMES:
+            return None
+        if (
+            scheme in {"http", "https"}
+            and not policy.allow_relative_urls
+            and not url.startswith("//", len(scheme) + 1)
+        ):
+            # A page with the same scheme reads "https:path" as a relative link.
             return None
         if scheme in policy.schemes:
             return url
@@ -553,7 +580,7 @@ def sanitize_style(raw: str, policy: Policy) -> Optional[str]:
     if not policy.allow_inline_styles or not policy.css_properties:
         return None
     decoded = decode_entities_deep(raw)
-    if "\\" in decoded:
+    if "\\" in decoded or decode_entities(decoded) != decoded:
         return None
     css = _strip_css_comments(decoded)
     if css is None or _css_is_dangerous(css):
@@ -797,24 +824,12 @@ def sanitize_with_policy(source: str, policy: Policy, audit: Optional[_AuditStat
     def prepare_start(name: str) -> None:
         if name == "a" and "a" in stack:
             close_through("a")
-        if stack and stack[-1] == "p" and name in P_CLOSERS:
+        closes = START_CLOSES.get(name, ())
+        while stack and (
+            stack[-1] in closes
+            or (stack[-1] == "p" and (name in P_CLOSERS or (len(stack) > 1 and stack[-2] in closes)))
+        ):
             close_top()
-        if name == "li" and stack and stack[-1] == "li":
-            close_top()
-        if name in {"dt", "dd"} and stack and stack[-1] in {"dt", "dd"}:
-            close_top()
-        if name == "tr":
-            while stack and stack[-1] in {"td", "th"}:
-                close_top()
-            if stack and stack[-1] == "tr":
-                close_top()
-        if name in {"td", "th"} and stack and stack[-1] in {"td", "th"}:
-            close_top()
-        if name in {"thead", "tbody", "tfoot"}:
-            while stack and stack[-1] in {"td", "th", "tr"}:
-                close_top()
-            if stack and stack[-1] in {"thead", "tbody", "tfoot"}:
-                close_top()
 
     tokens = list(Tokenizer(source, max_tokens=policy.max_tokens))
     void_close_count = Counter()

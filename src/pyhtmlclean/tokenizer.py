@@ -207,7 +207,8 @@ class Tokenizer(Iterator[Token]):
             if quote:
                 if ch == quote:
                     quote = ""
-            elif ch in "\"'":
+            elif ch in "\"'" and bracket_depth:
+                # Outside the brackets a browser ends the doctype at the first ">".
                 quote = ch
             elif ch == "[":
                 bracket_depth += 1

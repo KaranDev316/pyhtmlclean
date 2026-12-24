@@ -110,6 +110,8 @@ def _numeric_reference_character(number: int) -> str:
 
 def _attribute_reference(match: "re.Match[str]") -> str:
     text = match.group()
+    if text == "&amp;":
+        return "&"
     if text[1] == "#":
         digits = text[2:].rstrip(";")
         number = int(digits[1:], 16) if digits[0] in "xX" else int(digits)

@@ -39,7 +39,7 @@ A & B
 - `svg`, `math`, `iframe`, `video`, `audio` and form tags are not in any preset. `svg`, `math` and `iframe` cannot be turned on at all.
 - `strip_html` adds no spaces between blocks, so `<p>a</p><p>b</p>` becomes `ab`.
 - Plain web addresses in text are not turned into links.
-- A long link full of `&` is the slowest input: a few seconds at the 512 KB limit. Lower `max_input_bytes` for short texts such as comments.
+- A long link or `srcset` full of `&` is the slowest input we know: a few seconds at the 512 KB limit. Lower `max_input_bytes` for short texts such as comments.
 - The tests compare the output with what the HTML rules say. They do not run a real browser.
 
 The default preset is `prose`. Choose another preset by name:

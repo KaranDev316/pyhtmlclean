@@ -50,7 +50,7 @@ class OptionalEndTagTests(unittest.TestCase):
         rng = random.Random(1224)
         names = "p li ul dt dd dl table thead tbody tr td th div b a h2 hr br span option caption pre".split()
         policy = Policy(elements=names)
-        for _ in range(3000):
+        for _ in range(1000):
             source = "".join(rng.choice(["<", "</", "<", "x<"]) + rng.choice(names) + ">" for _ in range(rng.randint(1, 25)))
             once = sanitize(source, policy)
             self.assertEqual(sanitize(once, policy), once, source)

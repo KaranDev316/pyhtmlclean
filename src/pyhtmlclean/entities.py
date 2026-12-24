@@ -98,8 +98,8 @@ _NUMERIC_REFERENCE_REPLACEMENTS = {
     0x9E: 0x017E,
     0x9F: 0x0178,
 }
-_ENTITY_NAME_RE = re.compile(r"[A-Za-z][A-Za-z0-9]{0,31};?")
-_HTML5_ENTITY_MAX_LENGTH = max(len(name) for name in _HTML5_ENTITIES)
+# No entity name is longer than 31 characters and the semicolon.
+_REFERENCE_RE = re.compile(r"&(?:#(?:[0-9]+|[xX][0-9A-Fa-f]+);?|[A-Za-z][A-Za-z0-9]{0,30};?)")
 
 
 def _numeric_reference_character(number: int) -> str:
@@ -108,66 +108,27 @@ def _numeric_reference_character(number: int) -> str:
     return chr(_NUMERIC_REFERENCE_REPLACEMENTS.get(number, number))
 
 
+def _attribute_reference(match: "re.Match[str]") -> str:
+    text = match.group()
+    if text[1] == "#":
+        digits = text[2:].rstrip(";")
+        number = int(digits[1:], 16) if digits[0] in "xX" else int(digits)
+        return _numeric_reference_character(number)
+    for end in range(len(text), 1, -1):
+        name = text[1:end]
+        if name in _HTML5_ENTITIES:
+            following = text[end:end + 1] or match.string[match.end():match.end() + 1]
+            if not name.endswith(";") and (following == "=" or (following.isascii() and following.isalnum())):
+                # In an attribute "&copy=2" is a query parameter.
+                return text
+            return _HTML5_ENTITIES[name] + text[end:]
+    return text
+
+
 def decode_entities_attribute(value: str) -> str:
     """Decode character references once using HTML attribute-value rules."""
 
-    capped = _cap_numeric_character_references(value)
-    out = []
-    pos = 0
-    size = len(capped)
-    while pos < size:
-        amp = capped.find("&", pos)
-        if amp == -1:
-            out.append(capped[pos:])
-            break
-        out.append(capped[pos:amp])
-        if amp + 1 < size and capped[amp + 1] == "#":
-            scan = amp + 2
-            base = 10
-            if scan < size and capped[scan] in "xX":
-                base = 16
-                scan += 1
-            digit_start = scan
-            if base == 10:
-                while scan < size and "0" <= capped[scan] <= "9":
-                    scan += 1
-            else:
-                while scan < size and _is_hex_digit(capped[scan]):
-                    scan += 1
-            if scan == digit_start:
-                out.append("&")
-                pos = amp + 1
-                continue
-            digits = capped[digit_start:scan]
-            if scan < size and capped[scan] == ";":
-                scan += 1
-            out.append(_numeric_reference_character(int(digits, base)))
-            pos = scan
-            continue
-
-        # Names are ASCII letters and digits, so try no longer candidate than that.
-        name = _ENTITY_NAME_RE.match(capped, amp + 1)
-        limit = min(_HTML5_ENTITY_MAX_LENGTH, name.end() - amp - 1) if name else 0
-        matched = ""
-        for length in range(limit, 0, -1):
-            candidate = capped[amp + 1:amp + 1 + length]
-            if candidate in _HTML5_ENTITIES:
-                matched = candidate
-                break
-        if not matched:
-            out.append("&")
-            pos = amp + 1
-            continue
-        end = amp + 1 + len(matched)
-        if not matched.endswith(";") and end < size:
-            following = capped[end]
-            if following == "=" or (following.isascii() and following.isalnum()):
-                out.append("&" + matched)
-                pos = end
-                continue
-        out.append(_HTML5_ENTITIES[matched])
-        pos = end
-    return "".join(out)
+    return _REFERENCE_RE.sub(_attribute_reference, _cap_numeric_character_references(value))
 
 
 def decode_entities_attribute_deep(value: str, rounds: int = 6) -> str:
